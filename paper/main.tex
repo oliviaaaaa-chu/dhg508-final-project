@@ -83,8 +83,9 @@ interpreting visible to its users?}
 
 A static essay can only \emph{describe} such comparison; an interactive
 medium can \emph{perform} it and let the visitor see the seams. Every view
-is an exposed interpretive act: the combined Search and Compare flow
-explains ``why matched'' and ranks parallels with verbatim quotes; the Map
+is an exposed interpretive act: the Discover view (Search and Compare
+merged) explains ``why matched'' and ranks parallels with verbatim quotes;
+the Map
 pins every myth at a coordinate labelled a claim, not a fact; the Embedding
 Map and Network views show the corpus's similarity structure as geometry
 the user can interrogate; and the Character Chat converses with fictional
@@ -127,8 +128,8 @@ ATU codes \emph{where they exist}, and the borrowings are named openly
 Jokisch wants back). The search engine is the same argument applied
 mechanically: because literal tag matching misses substantially equivalent
 plot points, queries are matched semantically as well as lexically, and the
-combined Search and Compare view shows the user both the words and the
-vectors behind every hit.
+Discover view shows the user both the words and the vectors behind every
+hit.
 
 \textbf{Crampton and Krygier (2005): the map is an argument.} Critical
 cartography's core claim is that ``maps make reality as much as they
@@ -137,8 +138,8 @@ enable it''.\autocite[13, 15]{crampton2005critical} A place can even be
 ``created by the act of mapping itself''.\autocite[23]{crampton2005critical}
 The Atlas takes this literally in three places. The geographic Map's
 subtitle tells users that pins for myth places are interpretive claims;
-symbolic or otherworldly places receive a neutral inland coordinate with an
-explanatory note, because no historical source prescribes a coordinate
+the placement system assigns every pin one of four declared bases (see
+Section~3.1) because no historical source prescribes a coordinate
 rule.\autocite[15]{crampton2005critical} And the Embedding Map inherits the
 same stance knowingly: it projects the corpus's story vectors onto two or
 three dimensions, which makes similarity visible \emph{and} manufactures
@@ -179,15 +180,23 @@ Afro-Atlantic) receive a \texttt{myth-religion} category instead of a forced
 split --- an interpretive division, noted as such in the data.
 
 \textbf{Arrangement.} Every text is a record with the same shape:
-identifier, title, tradition, category, region with latitude/longitude (with
-a placement note explaining how a coordinate was chosen --- approximate,
-symbolic, or neutral-inland), period (date of composition or recording,
-never ``ancient'' alone), source metadata, sensitivity flag, motif tags from
-the shared vocabulary, and 1--4 verbatim passages of 40--200 words tagged
-with their evidence type, each rendered in English and Traditional Chinese.
-The uniform schema is what makes cross-tradition comparison possible at
-all; the placement note is where Crampton and Krygier's lesson is recorded
-per text rather than argued in prose.
+identifier, title, tradition, category, region with latitude/longitude and
+a placement tier, period (date of composition or recording, never
+``ancient'' alone), source metadata, sensitivity flag, motif tags from the
+shared vocabulary, and 1--4 verbatim passages of 40--200 words tagged with
+their evidence type, each rendered in English and Traditional Chinese. The
+placement tier is computed by a rules module that reads the annotation
+already recorded in each region string and assigns the pin one of four
+honest bases --- \emph{confirmed} (the story names the place; the pin marks
+it), \emph{symbolic} (a mythic place with no earthly location, pinned to an
+interpreted representative spot), \emph{collection} (the pin marks where
+the story was told or collected, not where its events happen) or
+\emph{approximate} (placed in the tradition's broader area, reference
+only) --- each shown to the visitor under the question ``Why here?''. The
+uniform schema is what makes cross-tradition comparison possible at all;
+the tiers are where Crampton and Krygier's lesson is enforced pin by pin
+rather than argued in prose, and a dedicated test file guards the
+classification.
 
 \textbf{Process.} Texts enter as curated batches (\texttt{data/raw/batch-*})
 researched by hand, not scraped. A build script validates required fields,
@@ -230,12 +239,15 @@ only edge-connected nodes, caps edges at the 500 strongest, settles after
 to interrogate, not as classification delivered --- the same admission the
 Map makes with its pins, moved from geography to semantics.
 
-\subsection{Search, Compare, chat, and the boundaries}
+\subsection{Discover, chat, and the boundaries}
 
-Search and Compare now live in one combined flow, on the observation that
-users search in order to compare: queries are matched by TF-IDF and by
-semantic vectors, every hit explains ``why matched'' (real words, not
-stems), and ranked parallels show shared motifs and verbatim quotes. The
+Search and Compare are merged into one \textbf{Discover} view, on the
+observation that once the engine reads meaning, ``looking something up''
+and ``comparing a story against the corpus'' are the same operation: one
+input --- a few words or a pasted narrative --- gets an instant reading of
+the request, then keyword and/or semantic results with ``why matched''
+explanations (real words, not stems), ranked parallels, shared motifs and
+verbatim quotes. Queries are matched by TF-IDF and by semantic vectors; the
 stemmer bridges singular and plural, and a name-equivalence table resolves
 ``Hercules''/``Heracles'' and ``Zeus''/``Jupiter'' across search modes.
 The Character Chat runs through a Cloudflare Pages Function that proxies
@@ -276,9 +288,10 @@ and chat mode split are marked honestly as inference or invention.
 
 \section{Verification and Playtesting}
 
-Thirty-one unit and integration tests (Vitest) act as historical guardrails
---- corpus integrity, sensitivity flags, exclusion of restricted traditions,
-stemming, name equivalence, chat policy --- and nine Playwright end-to-end
+Sixty-six unit and integration tests (Vitest, four files) act as historical
+guardrails --- corpus integrity, sensitivity flags, exclusion of restricted
+traditions, placement tiers, stemming, name equivalence, chat policy ---
+and eleven Playwright end-to-end
 tests run against the production build and the live URL, failing on any
 console or page error.
 
@@ -322,8 +335,11 @@ persists across reload.
   \item \textbf{What changed:} The app grew from a 207-text Week~9 demo to
   5{,}494 texts across 39 traditions, forcing an architecture inversion
   (corpus out of the bundle, lazy hydration, CDN-pinned wasm). Search and
-  Compare were merged into one combined flow once it became clear users
-  search in order to compare. The bilingual corpus --- 13{,}875 Traditional
+  Compare were merged into the single Discover view once it became clear
+  that, in a meaning-driven engine, looking up and comparing are the same
+  operation; the map's implicit placement conventions became four explicit,
+  tested tiers. The interface gained a parchment/ink design system with a
+  Traditional Chinese toggle. The bilingual corpus --- 13{,}875 Traditional
   Chinese passages --- was added only after Tester~B asked for it, and the
   chat roster was placed under the same curatorial policy as the corpus
   after the picker leak.

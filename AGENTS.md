@@ -46,7 +46,7 @@ npx wrangler pages deploy dist --project-name=motif-atlas   # publish to the liv
 - `public/semantic-embeddings.json` — one 384-dim MiniLM vector per served
   story (committed to Git; regenerate with `npm run embed` — only needed when
   the corpus changes, ~15 min, checkpointed). Powers semantic search AND —
-  via the cache below — Compare/Network parallels and the Embedding Map.
+  via the cache below — Discover/Network parallels and the Embedding Map.
 - `public/semantic-cache.json` — similarity matrix + 2D/3D projection, built
   from those story vectors by `scripts/04_semantic_cache.py` (runs inside
   `npm run build`; falls back to TF-IDF if the embeddings are missing/stale).

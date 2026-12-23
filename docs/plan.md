@@ -9,8 +9,9 @@ A single-page comparative mythology explorer that lets anyone search, compare,
 map, graph and annotate mythological and religious texts across traditions,
 with a fictional character chat for interpretive exploration.
 
-- **Views:** Search (keyword + semantic), Compare, Database, Map, Network,
-  Embedding, Notebook, Character Chat.
+- **Views:** Discover (Search and Compare merged: one input, meaning-driven
+  results with why-matched explanations and ranked parallels), Database, Map
+  (placement tiers), Network, Embedding, Notebook, Character Chat.
 - **Frozen corpus for this cycle:** 5,494 texts · 39 traditions · 270 motifs
   (`src/data/texts.json` / `motifs.json`, built from public-domain sources in
   `data/raw/` via `scripts/01_build_corpus.py`).
@@ -18,7 +19,7 @@ with a fictional character chat for interpretive exploration.
   TF-IDF engine in `src/lib/search.js`; per-story MiniLM embeddings
   pre-computed into `public/semantic-embeddings.json` (`npm run embed`,
   not recomputed at runtime). `scripts/04_semantic_cache.py` builds the
-  similarity matrix (Compare/Network/parallels) and the Embedding-Map
+  similarity matrix (Discover/Network/parallels) and the Embedding-Map
   projection from those same vectors — TF-IDF fallback when the file is
   missing.
 

@@ -12,15 +12,15 @@ npm run dev     # start the dev server (usually http://localhost:5173)
 npm run build   # production build to dist/
 ```
 
-Interface: English only. (Bilingual EN/Traditional-Chinese dictionaries remain in `src/i18n/` and can be re-enabled if needed.)
+Interface: English with an EN / 繁體中文 toggle (sidebar and mobile header; persists in localStorage).
 
 ## What each view does
 
 | View | Function | Data used |
 |---|---|---|
-| Search | Keyword + semantic query, "why matched" explanations | `src/data/texts.json`, `src/data/motifs.json` |
-| Compare | Paste a passage → ranked similar texts + shared motifs + quotes | same |
-| Map | Leaflet map, motif/keyword filters, region clustering | lat/lon in texts.json |
+| Discover | Search + Compare merged: one input (a few words or a pasted passage) → an instant "understanding" reading, then keyword and/or semantic results with "why matched" explanations, ranked parallels, shared motifs and quotes | `src/data/texts.json`, `src/data/motifs.json` |
+| Database | Browse all texts by tradition; expandable cards with full passages | `src/data/texts.json` |
+| Map | Leaflet map, motif/keyword filters, region clustering, placement tiers ("Why here?" — confirmed / symbolic / collection / approximate, from `src/lib/placement.js`) | lat/lon + region annotations in texts.json |
 | Network | Force-directed similarity graph, threshold slider | computed client-side (TF-IDF) |
 | Notebook | Saved texts/excerpts/map clips/network picks/chat citations, notes, JSON + Markdown export | browser localStorage |
 | Character Chat | 153 fictional figures across 41 traditions — 3–5 voices each (tiered roster in `src/data/characters.json`), scholarly (cites + confidence) vs dramatic modes | `src/lib/mockChat.js` |
@@ -84,10 +84,10 @@ Then swap `search()`/`buildQueryVector()` in `src/lib/search.js` to load precomp
 ```
 src/
   data/          texts.json, motifs.json      ← your corpus lands here
-  lib/           search.js (TF-IDF engine), mockChat.js, colors.js
+  lib/           search.js (TF-IDF + semantic engine), placement.js, mockChat.js, colors.js
   store/         notebook.js (Zustand + localStorage)
-  components/    Sidebar, TextDetail, SaveButton, MotifChip, Highlight, Icons
-  views/         Search, Compare, Map, Network, Notebook, Chat
+  components/    Sidebar, TextDetail, PlacementLine, StarChart, SaveButton, MotifChip, Highlight, Icons
+  views/         Discover, Database, Map, Network, Embedding, Notebook, Chat
   i18n/          en.js, zh-TW.js, provider
 scripts/         01_build_corpus.py, 02_build_similarities.py, 03_embed.py
 data/            template/corpus.template.json, raw/ (your batches), generated/
