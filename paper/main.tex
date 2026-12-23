@@ -3,8 +3,8 @@
 % Lingnan University — Critical Digital History
 %
 % OVERLEAF SETUP:
-%   1. Upload dhg508-overleaf-template.zip (or a zip of this paper/ folder
-%      + schematic.png) to Overleaf (New Project -> Upload Project)
+%   1. Upload a zip of this paper/ folder to Overleaf (New Project -> Upload
+%      Project)
 %   2. Menu (top left) -> Compiler -> XeLaTeX
 %   3. Click Recompile
 % ============================================================================
@@ -48,7 +48,7 @@
 \large Design Rationale, Evidence Boundaries, and Post-Mortem}
 \author{CHU Man\\Lingnan University $\cdot$ DHG508 Critical Digital History\\
 \small Live URL: \url{https://motif-atlas-jwp.pages.dev} $\cdot$ Repo: \url{https://github.com/oliviaaaaa-chu/dhg508-final-project}}
-\date{25 November 2026}
+\date{25 December 2026}
 
 \begin{document}
 \maketitle
@@ -59,14 +59,13 @@ The Motif Atlas is a single-page web application for searching, comparing,
 mapping and graphing 5{,}494 mythological and religious texts from 39
 traditions, and for talking with 153 clearly-labelled fictional characters.
 It asks: how can the public be invited into comparative mythology without
-smuggling in one ``correct'' classification scheme? The project separates
-documented facts (\emph{据}), inferences (\emph{推断}) and design inventions
-(\emph{设}) at every layer --- source metadata and sensitivity flags in the
-data, a deliberately coarse motif layer whose borrowings from Thompson's
-index are named, and a chat whose dramatic voices are banners rather than
-authorities. The main takeaway: an interactive medium can \emph{show} the
-machinery of interpretation instead of hiding it, and that honesty can be
-made testable.
+smuggling in one ``correct'' classification scheme? Three essays read in
+Week~9 shape the answer --- on the treachery of motif classification, on
+maps as arguments, and on re-enacted museum chatbots --- and the corpus, the
+Embedding Map and the Network view each answer one of them in code. The
+project separates documented facts (\emph{据}), inferences (\emph{推断}) and
+design inventions (\emph{设}) at every layer, and shows the machinery of
+interpretation instead of hiding it.
 \end{abstract}
 
 \onehalfspacing
@@ -75,96 +74,177 @@ made testable.
 
 Comparative mythology has always been an art of classification: Stith
 Thompson's \emph{Motif-Index} sorted the world's narratives into numbered
-atoms that scholars still cite today.\autocite{thompson1955motif} But as
-recent work on machine-readable re-indexings shows, applying that scheme
-outside the culture that produced it distorts what it touches: motifs are
-context-free atoms that rarely align across traditions, and the indexing
-team's own perspective leaks into every tag.\autocite[6]{jokisch2025motif} This raises
-the project's historical question: \emph{how can myths and religious texts
-from 39 traditions be compared side by side without pretending they fit one
-neutral scheme --- and can a tool make its own interpreting visible to its
-users?}
+atoms that scholars still cite today.\autocite{thompson1955motif} But
+applying that scheme outside the culture that produced it distorts what it
+touches. This raises the project's historical question: \emph{how can myths
+and religious texts from 39 traditions be compared side by side without
+pretending they fit one neutral scheme --- and can a tool make its own
+interpreting visible to its users?}
 
-A static essay or film can only \emph{describe} such comparison; an
-interactive medium can \emph{perform} it, and let the visitor see the seams.
-Every view of the Atlas is therefore an exposed interpretive act: Search
-explains ``why matched'' for each hit; Compare shows shared motifs and
-verbatim quotes between any two texts; Map pins every myth at a coordinate
-that is labelled a claim, not a fact; Network graphs similarity with a
-threshold slider the user controls; and the Character Chat converses with
-fictional figures whose scholarly mode cites corpus passages with a
-confidence value. The medium is the argument: instead of hiding
-classification behind polished prose, the Atlas shows the classification
-step in every view and admits that it is one scheme, not \emph{the} scheme.
+A static essay can only \emph{describe} such comparison; an interactive
+medium can \emph{perform} it and let the visitor see the seams. Every view
+is an exposed interpretive act: the combined Search and Compare flow
+explains ``why matched'' and ranks parallels with verbatim quotes; the Map
+pins every myth at a coordinate labelled a claim, not a fact; the Embedding
+Map and Network views show the corpus's similarity structure as geometry
+the user can interrogate; and the Character Chat converses with fictional
+figures whose scholarly mode cites corpus passages with a confidence value.
 
 \section{Sources and Scholarly Conversation}
 
-The corpus contains 5{,}494 texts across 39 traditions, drawn from
-public-domain archives such as Project Gutenberg and the Internet Sacred
-Texts Archive.\autocite{gutenberg,sacredtexts} Each text records the
-archive, exact work, translator, a working URL and a licence, and carries
-1--4 verbatim excerpts (13{,}875 passages, each also rendered in Traditional
-Chinese). The mandatory sensitivity flag is enforced by the build script:
-a text flagged \texttt{restricted: true} fails validation, so excluded
-traditions are kept out by the pipeline rather than by memory. The limits
-are real: public-domain sources skew towards older --- often Victorian ---
-translations; the collection excludes restricted traditions by design; and
-it has honest gaps (the corpus contains no Adam and Eve text at all, which
-a playtester caught by searching for the Garden of Eden).
+The primary sources are 5{,}494 texts drawn from public-domain archives such
+as Project Gutenberg and the Internet Sacred Texts
+Archive.\autocite{gutenberg,sacredtexts} Each text records archive, exact
+work, translator, a working URL and a licence, and carries 1--4 verbatim
+excerpts (13{,}875 passages, each also rendered in Traditional Chinese).
+Their limits are structural rather than incidental: public-domain sources
+skew towards older, often Victorian, translations; restricted traditions
+are excluded by design; and there are honest gaps --- the corpus contains no
+Adam and Eve text at all, which a playtester caught by searching for the
+Garden of Eden. Section~3.1 describes how the corpus is built and arranged;
+here the concern is the conversation it enters.
 
-The design responds to four scholarly works, each read in full during Week
-9. First, Jokisch's case study of a machine-readable Motif-Index quantifies
-the classification problem: in a 1{,}969-narrative South American subset,
-roughly 81\% of cross-cultural pairings share only one exact motif, and
-``not many things in scholarship are as treacherous as a bad
-classification.''\autocite[31]{jokisch2025motif} The Atlas answers with a
-deliberately coarse tag layer --- 270 motifs grouped into 28 cross-tradition
-families with bilingual descriptions --- which borrows Thompson and ATU codes
-where they exist (for searchability) while stating openly that borrowing
-preserves search and hides emic meaning. Second, critical cartography's
-claim that ``maps make reality as much as they represent
-it''\autocite[15]{crampton2005critical} grounds the Map view: its subtitle
-says that pins for myth places are interpretive claims, symbolic or
-otherworldly places get neutral inland coordinates with explanatory notes,
-and the placement questions raised in the research journal (disputed
-territories, shared myths, shifting borders) are documented rather than
-resolved. Third, Noh and Hong's museum study found that a re-enacted
-historical figure was the most engaging condition yet the \emph{worst} at
-delivering knowledge, and they recommend an objective ``docent'' voice
-wherever objectivity is in
-doubt.\autocite[9, 12--13]{noh2021chatbots} The Atlas's chat implements
-exactly that split --- a scholarly mode citing only corpus passages with
-confidence, and a dramatic mode under a permanent fictionality banner.
-Fourth, Zheng et al.\ show across four model families that persona framing
-in system prompts does not improve answer
-accuracy,\autocite[15126]{zheng2024personas} so the chat's honest claims are
-engagement and interpretation, never accuracy --- a limits finding kept
-separate from the three historical-argument works.
+Three essays, read in full in Week~9, carry the design's argument.
+
+\textbf{Jokisch (2025): classification is treacherous, and the treachery is
+structural.} Studying a machine-readable re-indexing of Thompson's
+Motif-Index for South American Indigenous narratives, Jokisch shows the
+problems are not cosmetic. The entire motif mapping was done by one team and
+``therefore exhibits encoder bias''; a different team ``would tag narratives
+differently''.\autocite[6]{jokisch2025motif} The vocabulary itself is
+ imported: ``it seems inappropriate to assume that WordNet --- a taxonomy
+developed in a psychology department on the English language --- should be
+the best way to model their world-picture'' for forager
+cultures.\autocite[27]{jokisch2025motif} And the atoms resist comparison:
+in a 1{,}969-narrative subset, roughly 81\% of cross-cultural pairings share
+only one exact motif, so context-free motifs barely align across
+traditions --- ``not many things in scholarship are as treacherous as a bad
+classification.''\autocite[31]{jokisch2025motif} The Atlas answers in code
+rather than in prose: its 270 motifs are grouped into 28 deliberately coarse
+cross-tradition families with bilingual descriptions, tagged in Thompson and
+ATU codes \emph{where they exist}, and the borrowings are named openly
+(what they preserve is searchability; what they hide is the emic meaning
+Jokisch wants back). The search engine is the same argument applied
+mechanically: because literal tag matching misses substantially equivalent
+plot points, queries are matched semantically as well as lexically, and the
+combined Search and Compare view shows the user both the words and the
+vectors behind every hit.
+
+\textbf{Crampton and Krygier (2005): the map is an argument.} Critical
+cartography's core claim is that ``maps make reality as much as they
+represent it'': the categories a map uses ``shape knowledge even as they
+enable it''.\autocite[13, 15]{crampton2005critical} A place can even be
+``created by the act of mapping itself''.\autocite[23]{crampton2005critical}
+The Atlas takes this literally in three places. The geographic Map's
+subtitle tells users that pins for myth places are interpretive claims;
+symbolic or otherworldly places receive a neutral inland coordinate with an
+explanatory note, because no historical source prescribes a coordinate
+rule.\autocite[15]{crampton2005critical} And the Embedding Map inherits the
+same stance knowingly: it projects the corpus's story vectors onto two or
+three dimensions, which makes similarity visible \emph{and} manufactures
+adjacency --- clusters look like doctrine but are geometry (Section~3.2).
+
+\textbf{Noh and Hong (2021): re-enacted personas engage, and must not be
+trusted to teach.} In the National Museum of Korea, a re-enacted historical
+king chatbot scored highest on engagement and emotional connection yet
+\emph{lowest} on knowledge delivery --- ``the docent was more professional
+and reliable when delivering knowledge'' --- and the authors warn that
+users ``can only empathize with the opinion of the people (chatbots) they
+have spoken with'', recommending an objective docent answer wherever
+objectivity is in doubt.\autocite[9, 12--13]{noh2021chatbots} Their study
+also insisted on curator validation of every question--answer
+pair.\autocite[5]{noh2021chatbots} The Atlas's chat implements this split
+directly: a \emph{scholarly} mode that cites only real corpus passages with
+a confidence value (the docent analogue), a \emph{dramatic} mode under a
+permanent fictionality banner (the persona analogue), and a roster of 153
+fictional figures across 41 traditions whose voices are written --- never
+scraped. A fourth, technical study keeps the claims honest: across four LLM
+families, persona framing does not improve answer
+accuracy,\autocite[15126]{zheng2024personas} so the chat promises engagement
+and interpretation, never accuracy.
 
 \section{Architecture and Boundaries}
 
-Data flows one way: curated batches in \texttt{data/raw/} are merged and
-validated by \texttt{scripts/01\_build\_corpus.py} into the frozen corpus
-\texttt{src/data/texts.json}, which is served as \texttt{public/corpus.json}
-and fetched lazily by the app (never blocking first paint). Search combines
-a TF-IDF engine with pre-computed 384-dimensional MiniLM embeddings and a
-similarity matrix built offline by
-\texttt{scripts/04\_semantic\_cache.py}. The UI is Vite + React with
-Tailwind, Leaflet for the Map, d3-force for the Network, and Zustand for
-state. The Character Chat calls a Cloudflare Pages Function
-(\texttt{/api/chat}) that proxies DeepSeek with the key kept server-side,
-falling back to a local scripted engine offline. Deployment respects
-Cloudflare Pages' 25\,MiB per-file limit: the corpus is split into part
-files and the ONNX runtime wasm is pinned from a CDN instead of bundled.
+\subsection{The corpus: range, arrangement, process}
 
-The historical boundaries are explicit. Only public-domain sources are
-collected, with licence and URL per text. Restricted traditions stay
-excluded --- enforced at validation time, with the chat roster filtered
-through the same curatorial policy as the corpus. The chatbot is always
-labelled fictional. The corpus is frozen for this cycle (5{,}494 texts), and
-\texttt{period} records a text's date of composition or recording, never
-``ancient'' alone. Figure~\ref{fig:schematic} shows the resulting
-architecture and interaction flow.
+\textbf{Range.} The corpus is frozen at 5{,}494 texts across 39 traditions
+and 270 motif tags. Coverage is deliberately worldwide --- Greek, Norse,
+Han, Maya, Yoruba, Māori, Polynesian, Afro-Atlantic and more --- but bounded
+by three rules: only public-domain sources; no restricted traditions
+(sensitivity flags are mandatory per text, and a text flagged
+\texttt{restricted: true} fails validation outright); and each text must
+name its archive, work, translator, working URL and licence. Traditions
+where myth and religion share one origin (Hindu, Norse, Yoruba, Celtic,
+Afro-Atlantic) receive a \texttt{myth-religion} category instead of a forced
+split --- an interpretive division, noted as such in the data.
+
+\textbf{Arrangement.} Every text is a record with the same shape:
+identifier, title, tradition, category, region with latitude/longitude (with
+a placement note explaining how a coordinate was chosen --- approximate,
+symbolic, or neutral-inland), period (date of composition or recording,
+never ``ancient'' alone), source metadata, sensitivity flag, motif tags from
+the shared vocabulary, and 1--4 verbatim passages of 40--200 words tagged
+with their evidence type, each rendered in English and Traditional Chinese.
+The uniform schema is what makes cross-tradition comparison possible at
+all; the placement note is where Crampton and Krygier's lesson is recorded
+per text rather than argued in prose.
+
+\textbf{Process.} Texts enter as curated batches (\texttt{data/raw/batch-*})
+researched by hand, not scraped. A build script validates required fields,
+identifiers, coordinates and sensitivity flags --- rejecting invalid batches
+before they can reach the app --- and merges them into the frozen corpus;
+re-running a batch updates its texts in place, so the pipeline is
+repeatable without ever hand-editing the served data. The served copy is
+regenerated by script and fetched lazily by the app. This process is the
+project's first historical safeguard: exclusion of restricted traditions is
+enforced by the pipeline, ``not by memory'', and the corpus freeze (no new
+batches this cycle) is recorded in the plan before any feature work begins.
+
+\subsection{The semantic engine: Embedding Map and Network}
+
+Two views turn the corpus's similarity structure into something a visitor
+can see and question, and both are built from the same pre-computed
+vectors: one 384-dimensional MiniLM embedding per story, computed offline
+and committed to the repository, plus a similarity matrix and 2D/3D
+projection built from those vectors at build time --- never in the browser.
+
+The \textbf{Embedding Map} places every story in a continuous space: similar
+stories sit near each other, and the view offers both 2D and 3D
+projections. It is the Atlas's most direct answer to Jokisch: instead of
+assigning each narrative one index number, it shows the geometry of
+similarity itself --- but a projection is an argument, so the view states
+what the axes are and what they are not. Distances are percentile-ranked
+among kept parallels, so the visible spread reflects real structure rather
+than one outlier squeezing everything into a corner.
+
+The \textbf{Network} view is the graph version of the same claim: stories
+become nodes, strong semantic parallels become edges, and a threshold
+slider lets the visitor decide how much similarity counts as a connection.
+The threshold is the user's interpretive act --- the view makes that
+explicit by re-laying the graph as the slider moves. A playtester found the
+first version froze the page by synchronously simulating all ${\sim}5{,}400$
+nodes for 420 force-layout ticks on every threshold change; it now simulates
+only edge-connected nodes, caps edges at the 500 strongest, settles after
+120 ticks, and defers threshold dragging so the slider never blocks
+(Section~4). Both views share one rule: the geometry is offered as evidence
+to interrogate, not as classification delivered --- the same admission the
+Map makes with its pins, moved from geography to semantics.
+
+\subsection{Search, Compare, chat, and the boundaries}
+
+Search and Compare now live in one combined flow, on the observation that
+users search in order to compare: queries are matched by TF-IDF and by
+semantic vectors, every hit explains ``why matched'' (real words, not
+stems), and ranked parallels show shared motifs and verbatim quotes. The
+stemmer bridges singular and plural, and a name-equivalence table resolves
+``Hercules''/``Heracles'' and ``Zeus''/``Jupiter'' across search modes.
+The Character Chat runs through a Cloudflare Pages Function that proxies
+DeepSeek with the key kept server-side, falling back to a local scripted
+engine offline. The red lines are unchanged: public-domain sources only;
+restricted traditions excluded (the chat roster passes the same curatorial
+policy as the corpus); the chatbot always labelled fictional; API keys
+never in browser JavaScript; and the corpus frozen for this cycle.
+Figure~\ref{fig:schematic} shows the resulting architecture.
 
 \begin{figure}[htbp]
   \centering
@@ -177,11 +257,11 @@ architecture and interaction flow.
 
 Table~\ref{tab:evidence} is generated from \texttt{evidence.csv} by
 \texttt{make\_evidence\_table.py}; rows are never hand-typed into LaTeX.
-It records, for each major claim or design element, its evidence, locator,
-evidence tier (\emph{据} documented, \emph{推断} inferred, \emph{设}
-invented) and its stated limit --- including the two design inventions that
-the scholarly findings alone do not justify (the coordinate convention and
-the mode split) and the pipeline-enforced corpus rules.
+Each row records a claim or design element, its evidence, locator, tier
+(\emph{据} documented, \emph{推断} inferred, \emph{设} invented) and stated
+limit. The three Week~9 essays anchor the documented rows; the Embedding
+Map, Network threshold, coordinate convention, combined Search/Compare view
+and chat mode split are marked honestly as inference or invention.
 
 \begin{table}[htbp]
   \centering
@@ -196,46 +276,41 @@ the mode split) and the pipeline-enforced corpus rules.
 
 \section{Verification and Playtesting}
 
-Thirty-one unit and integration tests (Vitest) act as historical guardrails:
-they verify corpus integrity (required fields, coordinates, sensitivity
-flags, exclusion of restricted traditions), the search engine (stemming,
-name-equivalence resolution, chat policy), and the offline chat fallback.
-Nine Playwright end-to-end tests run against the production build and
-against the live URL, and the suite fails on any console or page error.
+Thirty-one unit and integration tests (Vitest) act as historical guardrails
+--- corpus integrity, sensitivity flags, exclusion of restricted traditions,
+stemming, name equivalence, chat policy --- and nine Playwright end-to-end
+tests run against the production build and the live URL, failing on any
+console or page error.
 
-Two external users then played the live site on 18 November 2026. Tester~A,
-on a phone in Canada, reported that the site would not open at all: the
-diagnosis was a 23.4\,MB JavaScript bundle (the whole corpus compiled into
-it) plus a blocking top-level \texttt{await}; the fix moved the corpus to a
-lazily-fetched file with a visible loading screen and shrank the bundle to
-1.19\,MB, locked in by an E2E test that fails if first load exceeds 3\,MB of
-script. Tester~A then filed five further reports, each producing a fix and
-a regression test: an explicit ``open details'' button for database cards;
-the chat picker leaking six figures from traditions the curatorial policy
-excludes (the roster is now policy-filtered, with a unit test); mislabelled
-``Philippines'' and ``Maya'' entries; three search bugs (a stemmer that
-split ``apple'' and ``apples'' onto different index terms, matched-terms
-display showing raw stems, and ``Hercules''/``Heracles'' resolving to
-different stories --- the corpus simply had no Adam and Eve text, which was
-logged as a corpus gap rather than disguised as a bug); and a Network view
-that froze the page by synchronously simulating all ${\sim}5{,}400$ nodes
-for 420 ticks on every threshold change (now only edge-connected nodes
-simulated, edges capped at 500, layout settles after 120 ticks, slider
-deferred). Tester~B's report requested a Traditional Chinese interface; the
-bilingual dictionaries were re-enabled, 24 untranslated strings were
-translated, and an E2E test asserts the choice persists across reload.
+Two external users played the live site on 18 November 2026. The major
+findings each produced a fix and a locked regression test: Tester~A, on a
+phone, could not open the site at all --- a 23.4\,MB bundle with a blocking
+top-level \texttt{await}, fixed by lazy corpus fetching and background
+hydration (bundle now 1.19\,MB, with an E2E test failing above 3\,MB of
+first-load script) --- and found that the Network view froze the page, fixed
+as described in Section~3.2. Minor issues, each fixed and tested in one
+line: database cards lacked an explicit ``open details'' button; the chat
+picker leaked six figures from excluded traditions and rendered them as raw
+lowercase slugs (roster now policy-filtered); ``Philippines'' and
+``Mayan''/``Maya'' labels were corrected on the tester's request; the
+stemmer split ``apple''/``apples'' and matched-terms showed raw stems;
+``Hercules''/``Heracles'' resolved to different stories (name-equivalence
+table added); and the missing Garden of Eden text was logged as a corpus
+gap rather than disguised as a bug. Tester~B's report requested a
+Traditional Chinese interface; the bilingual dictionaries were re-enabled,
+24 untranslated strings were translated, and an E2E test asserts the choice
+persists across reload.
 
 \section{Post-Mortem}
 
 \begin{enumerate}
   \item \textbf{What worked:} Turning every historical rule into a test the
-  moment it was decided --- validation-time exclusion of restricted
-  traditions, the sensitivity flag, the fictionality red line --- meant the
-  guardrails accumulated into the project's real specification. The
-  corpus-build pipeline (edit batches, re-run the script) made a 5{,}494-text
-  corpus maintainable by one person. Generating this paper's evidence table
-  from CSV rather than typing LaTeX rows kept the claim/limit record honest.
-  The scholarly-search route (OpenAlex, verified publisher PDFs, quotes with
+  moment it was decided meant the guardrails accumulated into the project's
+  real specification. The batch pipeline made a 5{,}494-text corpus
+  maintainable by one person, and the corpus's uniform schema with
+  per-text placement notes is where the cartography lesson became practice.
+  Generating the evidence table from CSV kept the claim/limit record honest,
+  and the Week~9 reading route (verified publisher PDFs, quotes with
   locators in the research journal) made Section~2 citable rather than
   decorative.
   \item \textbf{What failed:} The first deployment carried a 23.4\,MB bundle
@@ -245,22 +320,25 @@ translated, and an E2E test asserts the choice persists across reload.
   reached the chat picker. Each failure was found by a user or a test, and
   each ended as a permanent regression test.
   \item \textbf{What changed:} The app grew from a 207-text Week~9 demo to
-  5{,}494 texts across 39 traditions, which forced an architecture inversion
-  (corpus out of the bundle, lazy hydration, CDN-pinned wasm). The bilingual
-  corpus --- 13{,}875 Traditional Chinese passages, batch-translated then
-  agent-translated --- was added only after Tester~B asked for it, and the
+  5{,}494 texts across 39 traditions, forcing an architecture inversion
+  (corpus out of the bundle, lazy hydration, CDN-pinned wasm). Search and
+  Compare were merged into one combined flow once it became clear users
+  search in order to compare. The bilingual corpus --- 13{,}875 Traditional
+  Chinese passages --- was added only after Tester~B asked for it, and the
   chat roster was placed under the same curatorial policy as the corpus
   after the picker leak.
-  \item \textbf{Limits and AI tools:} Semantic matching (TF-IDF plus MiniLM
-  embeddings) remains coarse; Jokisch's 81\% finding means cross-tradition
-  motif alignment is interpretive no matter how the engine is tuned. The
-  corpus inherits the age and bias of public-domain translations, and gaps
-  (no Eden text) are logged rather than filled. The persona chat is bounded
-  by context windows and by the policy that dramatic mode must never pose as
-  scholarship. AI tools used: OpenCode coding agents for build, tests,
-  deployment and this paper's scaffolding; DeepSeek for the chat proxy and
-  batch translation; a MiniLM model from Hugging Face for embeddings; every
-  AI output was curated, labelled, and remains reviewable in the repository.
+  \item \textbf{Limits and AI tools:} Semantic matching remains coarse, and
+  Jokisch's 81\% finding means cross-tradition alignment is interpretive no
+  matter how the engine is tuned; the Embedding Map's projections and the
+  Network's threshold make that interpretive step visible rather than
+  dissolving it. The corpus inherits the age and bias of public-domain
+  translations, and gaps (no Eden text) are logged rather than filled. The
+  persona chat is bounded by context windows and by the rule that dramatic
+  mode must never pose as scholarship. AI tools used: OpenCode coding agents
+  for build, tests, deployment and this paper's scaffolding; DeepSeek for
+  the chat proxy and batch translation; a MiniLM model from Hugging Face for
+  embeddings. Every AI output was curated, labelled, and remains reviewable
+  in the repository.
 \end{enumerate}
 
 \singlespacing
