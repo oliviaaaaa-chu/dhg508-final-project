@@ -17,8 +17,8 @@ export default function SaveButton({ item, className = '', label = true }) {
       disabled={saved}
       className={`inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1.5 border transition-colors ${
         saved
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 cursor-default'
-          : 'bg-white text-stone-600 border-stone-300 hover:bg-stone-800 hover:text-white hover:border-stone-800'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 cursor-default'
+          : 'bg-paper-raised text-ink-soft border-rule hover:bg-strong hover:text-on-strong hover:border-strong'
       } ${className}`}
       title={saved ? t('common.saved') : t('common.save')}
     >

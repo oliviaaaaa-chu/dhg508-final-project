@@ -307,15 +307,19 @@ let corpusPromise = null
 export function corpusIsLoaded() {
   return corpusLoaded
 }
+// 'no-cache' (not 'force-cache'): always revalidate with the server so
+// corpus/embedding updates actually reach returning visitors — the server
+// answers 304 while unchanged, so this stays cheap.
+const DATA_FETCH = { cache: 'no-cache' }
 async function fetchCorpusJson() {
   const base = import.meta.env?.BASE_URL ?? '/'
   // The corpus ships as numbered parts (corpus-0.json …) with a manifest,
   // because the full file now exceeds Cloudflare Pages' 25 MiB per-file cap.
-  const idx = await fetch(`${base}corpus-index.json`, { cache: 'force-cache' })
+  const idx = await fetch(`${base}corpus-index.json`, DATA_FETCH)
   if (idx.ok) {
     const { parts } = await idx.json()
     const responses = await Promise.all(
-      Array.from({ length: parts }, (_, i) => fetch(`${base}corpus-${i}.json`, { cache: 'force-cache' }))
+      Array.from({ length: parts }, (_, i) => fetch(`${base}corpus-${i}.json`, DATA_FETCH))
     )
     const bad = responses.find((r) => !r.ok)
     if (bad) throw new Error(`corpus part fetch failed: ${bad.status}`)
@@ -323,7 +327,7 @@ async function fetchCorpusJson() {
     return lists.flat()
   }
   // fallback: single-file corpus (older builds)
-  const res = await fetch(`${base}corpus.json`, { cache: 'force-cache' })
+  const res = await fetch(`${base}corpus.json`, DATA_FETCH)
   if (!res.ok) throw new Error(`corpus fetch failed: ${res.status}`)
   return res.json()
 }
@@ -389,7 +393,7 @@ let emb3Cache = null
 // per-story MiniLM embeddings (semantic-cache.json), not TF-IDF. The
 // corpus fingerprint does not change when only the cache format does, so
 // the key must be bumped to evict returning visitors' stale local copies.
-const CACHE_KEY = 'dhg508-matrix-cache-v4'
+const CACHE_KEY = 'dhg508-matrix-cache-v5'
 
 function applyCacheData(c) {
   for (let k = 0; k < c.sim.length; k += 3) {
@@ -430,7 +434,7 @@ export async function ensureSemantic() {
   let data = null
   try {
     const base = import.meta.env?.BASE_URL ?? '/'
-    const res = await fetch(`${base}semantic-embeddings.json`, { cache: 'force-cache' })
+    const res = await fetch(`${base}semantic-embeddings.json`, DATA_FETCH)
     if (res.ok) data = await res.json()
   } catch {
     return null
@@ -665,7 +669,14 @@ function hydrateFromCache() {
     const raw = localStorage.getItem(CACHE_KEY)
     if (!raw) return false
     const c = JSON.parse(raw)
-    if (c.fp !== fingerprint() || !Array.isArray(c.sim) || !c.emb3) return false
+    const usable =
+      c.fp === fingerprint() &&
+      Array.isArray(c.sim) &&
+      c.sim.length > 0 &&
+      c.emb3 &&
+      Array.isArray(c.emb3.points) &&
+      c.emb3.points.length > 0
+    if (!usable) return false
     applyCacheData(c)
     return true
   } catch {
@@ -678,7 +689,14 @@ async function tryFetchCache() {
     const res = await fetch('/semantic-cache.json', { cache: 'no-store' })
     if (!res.ok) return false
     const c = await res.json()
-    if (c.fp !== fingerprint() || !Array.isArray(c.sim) || !c.emb3) return false
+    const usable =
+      c.fp === fingerprint() &&
+      Array.isArray(c.sim) &&
+      c.sim.length > 0 &&
+      c.emb3 &&
+      Array.isArray(c.emb3.points) &&
+      c.emb3.points.length > 0
+    if (!usable) return false
     applyCacheData(c)
     return true
   } catch {
@@ -861,16 +879,21 @@ export function matrixIsReady() {
 export async function ensureMatrix() {
   if (matrixReady) return true
   if (!globalThis.__SKIP_MATRIX__) {
-    if (hydrateFromCache()) {
-      normalizeSim()
-      return true
+    try {
+      await ensureCorpus()
+      if (hydrateFromCache()) {
+        normalizeSim()
+        return true
+      }
+      if (await tryFetchCache()) {
+        normalizeSim()
+        return true
+      }
+      computeAll()
+      saveCache(new Map(textIds.map((id, i) => [id, i])))
+    } catch (e) {
+      console.error('ensureMatrix failed:', e)
     }
-    if (await tryFetchCache()) {
-      normalizeSim()
-      return true
-    }
-    computeAll()
-    saveCache(new Map(textIds.map((id, i) => [id, i])))
   }
   normalizeSim()
   return matrixReady

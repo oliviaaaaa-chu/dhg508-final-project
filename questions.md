@@ -1,5 +1,33 @@
 # Open questions / unresolved issues
 
+- **[RESOLVED 2026-11-25] Ancient star-chart background + light/dark modes.**
+  `src/components/StarChart.jsx` draws a seeded (mulberry32) star chart on a
+  fixed `-z-10` canvas: ~150 stars, six classical constellations grown by
+  nearest-neighbour and labelled (ORION, LYRA, DRACO…), and an astrolabe ring
+  with degree ticks entering from the top-right — engraved ink on parchment in
+  light mode, glowing stars on a dark-blue/purple sky with a vignette in dark
+  mode. Redrawn on resize and on `data-theme` changes (MutationObserver).
+  Theme = `data-theme` on `<html>`, set before first paint by an inline script
+  in `index.html` (localStorage `motif-atlas-theme`, OS-preference fallback);
+  tokens live in `src/index.css` as `:root` / `[data-theme="dark"]` custom
+  properties consumed by the Tailwind `@theme` block. Dark palette: deep blue
+  `#14162b` with purple raised surfaces `#1c1f3d` and gold accent `#d9a84e`.
+  Primary buttons use the `strong`/`on-strong` token pair (ink in light, gold
+  in dark) — never hardcode `bg-ink text-amber-50`. Known limitation: the
+  Leaflet satellite tiles and the light imagery stay light in dark mode.
+
+- **[RESOLVED 2026-11-25] Full layout redesign** — new parchment/ink design
+  system (`src/index.css` tokens: paper / ink / rule / accent), restructured
+  shell (`App.jsx`): grouped sidebar (Find / Browse / Reflect) that collapses
+  to an icon rail below `lg`, hamburger + slide-out drawer below `md`,
+  view-name header, single-line footer. The old fixed `w-96` side panels on
+  Map/Network/Embedding (which squeezed the canvas to ~190 px on 768–1100 px
+  windows) are replaced by `VizDetail` (`src/components/Viz.jsx`): static
+  side column at `xl+`, floating overlay below `xl`. Floating control cards
+  need `z-[900]`+ because Leaflet panes stack up to z-index 800. E2E gate
+  pinned to one `<header>` and one visible-label `<nav>` — page titles inside
+  views must not use `<header>`.
+
 - **[RESOLVED 2026-11-25] `public/semantic-embeddings.json` was a 110-byte
   stub with the current fingerprint but zero vectors** — a leftover from the
   5,466→5,468 corpus bump: the file was never regenerated, so
@@ -79,3 +107,14 @@
   comparative framing of the atlas suggests. A possible future refinement:
   tradition-centred vectors (subtract each tradition's mean vector) for
   parallel retrieval, keeping raw vectors for the Embedding Map.
+
+- **[Resolved 2026-11-26] cp1252 mojibake in Chinese data.** 84 zh strings
+  (36 in `data/raw/batch-01-expansion.json`, 48 in `src/data/texts.json` —
+  titles, regions, summaries) had been saved as UTF-8-decoded-as-Windows-1252
+  (e.g. "拉神夜航與巨蛇阿波菲斯" → "æ‹‰ç¥ž…"), surfaced as garbled
+  text in Chinese mode. Repaired in place with a byte-level round-trip
+  (cp1252 → UTF-8), format-preserving; verified 0 remaining across texts /
+  motifs / characters / genealogy / passages cache. **Recurrence risk:** the
+  accident likely happened in a translation/merge script run on this machine —
+  if future `translate_passages.mjs` / `manual_translate.mjs` runs ever print
+  `æ`-style sequences, stop and check file encoding handling before merging.

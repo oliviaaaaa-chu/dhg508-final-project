@@ -13,6 +13,10 @@ test.beforeEach(({ page }) => {
 test.afterEach(({ page }, testInfo) => {
   if (testInfo.status !== testInfo.expectedStatus) return
   const noise = page.__blockApi ? ['net::ERR_FAILED'] : []
+  // External tile servers are unreachable when the machine is offline; the Map
+  // view's own fallback UI covers that case, so it is network noise, not an app
+  // error. Everything else still fails the suite.
+  noise.push('net::ERR_INTERNET_DISCONNECTED')
   expect(
     page.__errors.filter((e) => !noise.some((n) => e.includes(n))),
     `${testInfo.title}: no errors on this path`
@@ -35,7 +39,7 @@ test('app shell loads with title and corpus header', async ({ page }) => {
 test('keyword search finds results', async ({ page }) => {
   await openApp(page)
   await page.getByRole('button', { name: 'Keyword' }).click()
-  const input = page.locator('main input').first()
+  const input = page.locator('main textarea').first()
   await input.fill('trickster')
   await input.press('Enter')
   await expect(page.getByText(/results/).first()).toBeVisible({ timeout: 15000 })
@@ -46,7 +50,7 @@ test('keyword search finds results', async ({ page }) => {
 // model download or the CDN being reachable.
 test('semantic mode shows how the engine read a natural-language request', async ({ page }) => {
   await openApp(page)
-  const input = page.locator('main input').first()
+  const input = page.locator('main textarea').first()
   await input.fill('Can you show me flood stories without a boat?')
   await input.press('Enter')
   const panel = page.locator('[data-testid="understanding-panel"]')
@@ -61,11 +65,11 @@ test('semantic mode shows how the engine read a natural-language request', async
 
 test('compare reads a pasted narrative as story beats before matching', async ({ page }) => {
   await openApp(page)
-  await page.locator('nav').getByText('Compare', { exact: true }).click()
+  await page.locator('nav').getByText('Discover', { exact: true }).click()
   await page
     .locator('main textarea')
     .fill('A great flood drowns the world. One man builds a boat. He survives and founds a new people.')
-  await page.locator('main').getByRole('button', { name: 'Compare', exact: true }).click()
+  await page.locator('main').getByRole('button', { name: 'Discover', exact: true }).click()
   const panel = page.locator('[data-testid="understanding-panel"]')
   await expect(panel).toBeVisible({ timeout: 15000 })
   await expect(panel.getByText('Story beats compared one by one')).toBeVisible()
@@ -74,7 +78,7 @@ test('compare reads a pasted narrative as story beats before matching', async ({
 
 test('every view opens without crashing', async ({ page }) => {
   await openApp(page)
-  for (const name of ['Compare', 'Database', 'Map', 'Network', 'Embedding Map', 'Notebook', 'Character Chat']) {
+  for (const name of ['Discover', 'Database', 'Map', 'Network', 'Embedding Map', 'Notebook', 'Character Chat']) {
     await page.locator('nav').getByText(name, { exact: true }).click()
     await expect(page.locator('main')).toBeVisible()
     await page.waitForTimeout(1000)
@@ -143,18 +147,26 @@ test('database cards offer an explicit full-text open', async ({ page }) => {
 test('language switch renders Traditional Chinese and persists', async ({ page }) => {
   await openApp(page)
   await page.getByRole('button', { name: '繁體中文' }).first().click()
-  await expect(page.locator('nav')).toContainText('比較')
+  await expect(page.locator('nav')).toContainText('探索')
   // A translated passage shows the AI-translation badge with a toggle back
   // to the English original (prometheus-fire:1 is translated).
   await page.getByRole('button', { name: '關鍵字' }).click()
-  const input = page.locator('main input').first()
+  const input = page.locator('main textarea').first()
   await input.fill('prometheus fire')
   await input.press('Enter')
   await page.getByText(/results|結果/).first().waitFor({ timeout: 20000 })
+  // Regression: corpus fields (title, tradition, summary) must render in
+  // Chinese in zh-TW mode, not just UI chrome — L() used to miss the `zh`
+  // key because lang is 'zh-TW' but the data objects store 'zh'.
+  await expect(page.locator('main article h3').first()).toContainText('普羅米修斯')
+  await expect(page.locator('main article').first()).toContainText('希臘')
   await page.locator('main article button, main [role=button]').first().click()
   await expect(page.getByText(/AI 譯文/).first()).toBeVisible({ timeout: 15000 })
   await page.getByRole('button', { name: '查看英文原文' }).click()
   await expect(page.getByText(/Prometheus/i).first()).toBeVisible({ timeout: 10000 })
+  // Regression: cp1252 mojibake (e.g. "1550â€"1070" for "1550–1070") must
+  // never render in any language — encoding accidents get caught here.
+  await expect(page.locator('body')).not.toContainText('â€')
   await page.reload()
   await expect(page.locator('nav')).toContainText('資料庫', { timeout: 60000 })
   await expect(page.locator('nav')).toContainText('比較')

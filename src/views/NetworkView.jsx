@@ -5,6 +5,7 @@ import { graph, textById, motifById, similarity, ensureMatrix, matrixIsReady } f
 import { tradColor, TRADITIONS } from '../lib/colors.js'
 import SaveButton from '../components/SaveButton.jsx'
 import MotifChip from '../components/MotifChip.jsx'
+import { FloatingCard, VizDetail } from '../components/Viz.jsx'
 
 const W = 900
 const H = 620
@@ -14,21 +15,6 @@ const MAX_LINKS = 500
 // 120 settled ticks instead of 420 — visually equivalent after d3's default
 // alpha decay, but ~3.5x less main-thread work per threshold change.
 const TICKS = 120
-
-function Chevron({ open }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={`w-3 h-3 shrink-0 text-stone-400 transition-transform ${open ? 'rotate-90' : ''}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  )
-}
 
 function toContent(e, svg) {
   const rect = svg.getBoundingClientRect()
@@ -134,62 +120,53 @@ export default function NetworkView({ onOpen }) {
   }, [selectedId, layout])
 
   return (
-    <div className="h-full flex flex-col md:flex-row">
-      <div className="flex-1 relative min-h-[50%] bg-stone-50 overflow-hidden">
-        <div className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur border border-stone-200 rounded-lg shadow-sm overflow-hidden w-44">
-          <button
-            onClick={() => setShowThreshold((s) => !s)}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 hover:bg-stone-50 text-left"
-          >
-            <Chevron open={showThreshold} />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">{t('network.threshold')}</span>
-            <span className="ml-auto text-[10px] text-amber-700 font-bold">{threshold.toFixed(2)}</span>
-          </button>
-          {showThreshold && (
-            <div className="px-2.5 pb-2 space-y-1.5">
-              <input
-                type="range"
-                min="0.2"
-                max="0.95"
-                step="0.05"
-                value={threshold}
-                onChange={(e) => setThreshold(parseFloat(e.target.value))}
-                className="w-full accent-amber-600"
-              />
-              <p className="text-[10px] text-stone-500">
-                {layout.nodes.length} {t('network.nodes')} · {layout.links.length} {t('network.links')}
-              </p>
-              <p className="text-[10px] text-stone-400 leading-snug">{t('network.hint')}</p>
-            </div>
-          )}
-        </div>
+    <div className="h-full relative xl:flex">
+      <div className="absolute inset-0 xl:relative xl:flex-1 bg-paper-dim/40 overflow-hidden">
+        <FloatingCard
+          label={t('network.threshold')}
+          open={showThreshold}
+          onToggle={() => setShowThreshold((s) => !s)}
+          className="absolute top-3 left-3 z-10 w-48"
+        >
+          <div className="space-y-1.5">
+            <input
+              type="range"
+              min="0.2"
+              max="0.95"
+              step="0.05"
+              value={threshold}
+              onChange={(e) => setThreshold(parseFloat(e.target.value))}
+              className="w-full accent-amber-600"
+            />
+            <p className="text-[11px] text-ink-soft">
+              {layout.nodes.length.toLocaleString()} {t('network.nodes')} · {layout.links.length.toLocaleString()} {t('network.links')}
+            </p>
+            <p className="text-[11px] text-ink-faint leading-snug">{t('network.hint')}</p>
+          </div>
+        </FloatingCard>
 
         <div className="absolute top-3 right-3 z-10 flex flex-col gap-1.5">
-          <button onClick={() => zoomBy(1.3)} className="w-9 h-9 bg-white/95 backdrop-blur border border-stone-200 rounded-lg shadow-sm text-stone-600 hover:bg-stone-800 hover:text-white text-lg leading-none" title="Zoom in">+</button>
-          <button onClick={() => zoomBy(1 / 1.3)} className="w-9 h-9 bg-white/95 backdrop-blur border border-stone-200 rounded-lg shadow-sm text-stone-600 hover:bg-stone-800 hover:text-white text-lg leading-none" title="Zoom out">−</button>
-          <button onClick={() => setTf({ x: 0, y: 0, k: 1 })} className="w-9 h-9 bg-white/95 backdrop-blur border border-stone-200 rounded-lg shadow-sm text-stone-600 hover:bg-stone-800 hover:text-white text-sm" title="Reset view">↺</button>
+          <button onClick={() => zoomBy(1.3)} className="w-9 h-9 bg-paper-raised/95 backdrop-blur border border-rule rounded-xl shadow-sm text-ink-soft hover:bg-strong hover:text-on-strong text-lg leading-none transition-colors" title="Zoom in">+</button>
+          <button onClick={() => zoomBy(1 / 1.3)} className="w-9 h-9 bg-paper-raised/95 backdrop-blur border border-rule rounded-xl shadow-sm text-ink-soft hover:bg-strong hover:text-on-strong text-lg leading-none transition-colors" title="Zoom out">−</button>
+          <button onClick={() => setTf({ x: 0, y: 0, k: 1 })} className="w-9 h-9 bg-paper-raised/95 backdrop-blur border border-rule rounded-xl shadow-sm text-ink-soft hover:bg-strong hover:text-on-strong text-sm transition-colors" title="Reset view">↺</button>
         </div>
 
-        <div className="absolute bottom-3 left-3 z-10 bg-white/95 backdrop-blur border border-stone-200 rounded-lg shadow-sm overflow-hidden max-w-xs">
-          <button
-            onClick={() => setShowLegend((s) => !s)}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 hover:bg-stone-50 text-left"
-          >
-            <Chevron open={showLegend} />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">{t('network.legend')}</span>
-            <span className="ml-auto text-[10px] text-stone-400">{Object.keys(TRADITIONS).length}</span>
-          </button>
-          {showLegend && (
-            <div className="px-2.5 pb-2 flex flex-wrap gap-x-2.5 gap-y-0.5 max-w-64">
-              {Object.entries(TRADITIONS).map(([id, tr]) => (
-                <span key={id} className="inline-flex items-center gap-1 text-[10px] text-stone-600">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: tr.color }} />
-                  {L({ en: tr.en, zh: tr.zh })}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
+        <FloatingCard
+          label={t('network.legend')}
+          open={showLegend}
+          onToggle={() => setShowLegend((s) => !s)}
+          count={Object.keys(TRADITIONS).length}
+          className="absolute bottom-3 left-3 z-10 max-w-xs"
+        >
+          <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 max-w-64">
+            {Object.entries(TRADITIONS).map(([id, tr]) => (
+              <span key={id} className="inline-flex items-center gap-1 text-[11px] text-ink-soft">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: tr.color }} />
+                {L({ en: tr.en, zh: tr.zh })}
+              </span>
+            ))}
+          </div>
+        </FloatingCard>
 
         <svg
           ref={svgRef}
@@ -211,7 +188,7 @@ export default function NetworkView({ onOpen }) {
                   y1={l.source.y}
                   x2={l.target.x}
                   y2={l.target.y}
-                  stroke={active ? '#b45309' : '#a8a29e'}
+                  stroke={active ? '#b45309' : 'rgba(168,162,158,0.9)'}
                   strokeWidth={active ? 2 : 1}
                   strokeOpacity={selectedId && !active ? 0.12 : 0.2 + l.weight * 0.8}
                 />
@@ -232,13 +209,14 @@ export default function NetworkView({ onOpen }) {
                     r={r}
                     fill={tradColor(text.tradition)}
                     fillOpacity={active ? 1 : 0.75}
-                    stroke={active ? '#b45309' : '#fff'}
+                    stroke={active ? '#b45309' : 'currentColor'}
+                    className={active ? 'text-accent' : 'text-paper-raised'}
                     strokeWidth={active ? 3 : 1.5}
                   />
                   <text
                     y={r + 11}
                     textAnchor="middle"
-                    className="fill-stone-600 pointer-events-none"
+                    className="fill-ink-soft pointer-events-none"
                     style={{ fontSize: 10.5, fontFamily: 'Georgia, serif' }}
                   >
                     {L(text.title).length > 24 ? L(text.title).slice(0, 24) + '…' : L(text.title)}
@@ -250,18 +228,22 @@ export default function NetworkView({ onOpen }) {
         </svg>
       </div>
 
-      <aside className="w-full md:w-96 shrink-0 bg-white border-t md:border-t-0 md:border-l border-stone-200 overflow-y-auto">
-        {sel ? (
-          <div className="p-5 space-y-4">
+      <VizDetail
+        show={!!sel}
+        onClose={() => setSelectedId(null)}
+        hint={<span className="block max-w-[16rem]">{t('network.hint')}</span>}
+      >
+        {sel && (
+          <div className="space-y-4">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: tradColor(sel.tradition) }} />
-              <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
+              <span className="text-xs font-medium uppercase tracking-wide text-ink-soft">
                 {L(TRADITIONS[sel.tradition] || { en: sel.tradition })}
               </span>
             </div>
-            <h3 className="text-xl font-display font-semibold leading-snug">{L(sel.title)}</h3>
-            <p className="text-sm text-stone-500">{L(sel.region)} · {sel.period}</p>
-            <p className="text-sm leading-relaxed text-stone-700">{L(sel.summary)}</p>
+            <h3 className="text-xl font-display font-semibold leading-snug text-ink-strong">{L(sel.title)}</h3>
+            <p className="text-sm text-ink-soft">{L(sel.region)} · {sel.period}</p>
+            <p className="text-sm leading-relaxed text-ink">{L(sel.summary)}</p>
             <div className="flex flex-wrap gap-1.5">
               {sel.motifs.map((m) => (
                 <MotifChip key={m} motif={motifById.get(m)} />
@@ -270,24 +252,24 @@ export default function NetworkView({ onOpen }) {
 
             {neighbors.length > 0 && (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">{t('common.sharedMotifs')}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint mb-1.5">{t('common.sharedMotifs')}</p>
                 <div className="space-y-1">
                   {neighbors.map(({ text: nb, sim }) => (
                     <button
                       key={nb.id}
                       onClick={() => setSelectedId(nb.id)}
-                      className="w-full flex items-center gap-2 text-left bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 hover:border-stone-400"
+                      className="w-full flex items-center gap-2 text-left bg-paper border border-rule rounded-xl px-3 py-2 hover:border-rule-strong transition-colors"
                     >
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ background: tradColor(nb.tradition) }} />
-                      <span className="flex-1 text-xs font-medium text-stone-700">{L(nb.title)}</span>
-                      <span className="text-[11px] text-stone-400">{Math.round(sim * 100)}%</span>
+                      <span className="flex-1 text-xs font-medium text-ink">{L(nb.title)}</span>
+                      <span className="text-[11px] text-ink-faint">{Math.round(sim * 100)}%</span>
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-rule">
               <SaveButton
                 item={{
                   type: 'network',
@@ -300,16 +282,14 @@ export default function NetworkView({ onOpen }) {
               />
               <button
                 onClick={() => onOpen(sel.id)}
-                className="text-xs font-medium rounded-full px-3 py-1.5 border border-stone-300 bg-white text-stone-600 hover:bg-stone-800 hover:text-white"
+                className="text-xs font-medium rounded-full px-3 py-1.5 border border-rule bg-paper-raised text-ink-soft hover:bg-strong hover:text-on-strong hover:border-ink transition-colors"
               >
                 {t('common.openDetails')}
               </button>
             </div>
           </div>
-        ) : (
-          <div className="p-5 text-sm text-stone-400">{t('network.hint')}</div>
         )}
-      </aside>
+      </VizDetail>
     </div>
   )
 }

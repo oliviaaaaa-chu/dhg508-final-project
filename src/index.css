@@ -1,8 +1,70 @@
 @import "tailwindcss";
 
+/* dark: variant keyed to the data-theme attribute set by index.html */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+
+  /* Parchment & ink — light (day) mode */
+  --paper: #f5f2ea;
+  --paper-raised: #fdfbf5;
+  --paper-dim: #ede8dc;
+  --rule: #e4ddcd;
+  --rule-strong: #d3c9b4;
+  --ink: #292524;
+  --ink-strong: #171310;
+  --ink-soft: #6f675c;
+  --ink-faint: #a39a8b;
+  --accent: #b45309;
+  --accent-strong: #92400e;
+  --accent-soft: #faf3e3;
+  --strong: #292524;
+  --on-strong: #fdf6e6;
+  --on-accent: #fdf6e6;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Midnight sky — dark mode: deep blue with purple surfaces, gold accent */
+  --paper: #14162b;
+  --paper-raised: #1c1f3d;
+  --paper-dim: #0f1024;
+  --rule: #2b2f52;
+  --rule-strong: #3c4170;
+  --ink: #d6d3e8;
+  --ink-strong: #f1effc;
+  --ink-soft: #a5a2c4;
+  --ink-faint: #6e6c92;
+  --accent: #d9a84e;
+  --accent-strong: #eccf8a;
+  --accent-soft: #262345;
+  --strong: #d9a84e;
+  --on-strong: #191531;
+  --on-accent: #191531;
+}
+
 @theme {
   --font-display: Georgia, "Iowan Old Style", "Songti TC", "Noto Serif TC", "Times New Roman", serif;
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+
+  /* Parchment & ink — the atlas identity (theme-swapped via the vars above) */
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-dim: var(--paper-dim);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-strong: var(--strong);
+  --color-on-strong: var(--on-strong);
+  --color-on-accent: var(--on-accent);
 }
 
 html, body, #root {
@@ -10,15 +72,20 @@ html, body, #root {
 }
 
 body {
-  @apply bg-stone-100 text-stone-900 font-sans antialiased;
+  @apply bg-paper text-ink font-sans antialiased;
 }
 
 h1, h2, h3, .display {
   @apply font-display;
 }
 
+/* Reading views share one content column */
+.view-column {
+  @apply mx-auto w-full px-5 sm:px-8 py-7 sm:py-9;
+}
+
 .leaflet-container {
-  background: #e7e5e4;
+  background: var(--paper-dim);
   font-family: inherit;
 }
 
@@ -26,8 +93,16 @@ h1, h2, h3, .display {
   border-radius: 0.5rem;
 }
 
+.leaflet-bar a {
+  color: #292524;
+}
+
 mark {
-  @apply bg-amber-200 text-stone-900 rounded-sm px-0.5;
+  @apply bg-amber-200 text-ink rounded-sm px-0.5;
+}
+
+[data-theme="dark"] mark {
+  @apply bg-amber-400/20 text-amber-200;
 }
 
 ::-webkit-scrollbar {
@@ -35,8 +110,41 @@ mark {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-stone-300 rounded-full;
+  @apply bg-rule-strong rounded-full;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* Slide-over panel (TextDetail, mobile drawer) */
+@keyframes slide-in-right {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slide-in-left {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.anim-slide-right { animation: slide-in-right 0.22s ease-out both; }
+.anim-slide-left { animation: slide-in-left 0.22s ease-out both; }
+.anim-fade { animation: fade-in 0.18s ease-out both; }
+
+/* Mythic cursors — desktop pointer devices only; touch keeps native cursors.
+   Ink arrow with an amber spark for browsing; the arrow turns amber over
+   anything clickable (ink spark instead). Hotspot sits on the arrow tip. */
+@media (pointer: fine) {
+  :root {
+    --cursor-myth: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M3 2 L3 19 L7.6 14.8 L10.6 21.4 L13.4 20 L10.4 13.6 L16.4 13 Z' fill='%23292524' stroke='%23fdfbf5' stroke-width='1.2' stroke-linejoin='round'/><path d='M18.5 14.5 L19.5 17.5 L22.5 18.5 L19.5 19.5 L18.5 22.5 L17.5 19.5 L14.5 18.5 L17.5 17.5 Z' fill='%23b45309'/></svg>") 3 2, default;
+    --cursor-myth-point: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M3 2 L3 19 L7.6 14.8 L10.6 21.4 L13.4 20 L10.4 13.6 L16.4 13 Z' fill='%23b45309' stroke='%23fdfbf5' stroke-width='1.2' stroke-linejoin='round'/><path d='M18.5 14.5 L19.5 17.5 L22.5 18.5 L19.5 19.5 L18.5 22.5 L17.5 19.5 L14.5 18.5 L17.5 17.5 Z' fill='%23292524'/></svg>") 3 2, pointer;
+  }
+  body { cursor: var(--cursor-myth); }
+  button, a, [role='button'], select, summary, label, .cursor-pointer {
+    cursor: var(--cursor-myth-point);
+  }
+  input:not([type='checkbox']):not([type='radio']), textarea { cursor: text; }
+  input[type='range'] { cursor: default; }
 }

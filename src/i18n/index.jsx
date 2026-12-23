@@ -39,7 +39,8 @@ export function I18nProvider({ children }) {
     const L = (field) => {
       if (field == null) return ''
       if (typeof field === 'string') return field
-      return field[lang] ?? field.en ?? ''
+      // Corpus objects store Chinese under `zh`, not `zh-TW` — accept both.
+      return field[lang] ?? (lang === 'zh-TW' ? field.zh : undefined) ?? field.en ?? ''
     }
     return { lang, setLang, t, L }
   }, [lang])

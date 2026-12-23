@@ -6,10 +6,14 @@ import { embedding3D, search, related, textById, motifById, texts, ensureMatrix,
 import { tradColor, TRADITIONS } from '../lib/colors.js'
 import SaveButton from '../components/SaveButton.jsx'
 import MotifChip from '../components/MotifChip.jsx'
+import { VizDetail } from '../components/Viz.jsx'
 import { ChevronIcon, SearchIcon } from '../components/Icons.jsx'
 
-const BG = new THREE.Color(0xf7f6f3)
-const ACCENT = new THREE.Color(0xb45309)
+// Theme-aware canvas background — the 3D scene reads the active data-theme.
+const PAPER_HEX = { light: '#f5f2ea', dark: '#14162b' }
+const paperHex = () => PAPER_HEX[document.documentElement.dataset.theme] || PAPER_HEX.light
+const BG = () => new THREE.Color(paperHex())
+const ACCENT = new THREE.Color(0xd9a84e)
 
 function hexToRgb01(hex) {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -19,16 +23,14 @@ function rgb01ToHex(rgb) {
   return '#' + rgb.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('')
 }
 
-function mute(hex) {
-  const a = hexToRgb01(hex)
-  const b = hexToRgb01('#6e6b64')
-  return rgb01ToHex(a.map((v, i) => v + (b[i] - v) * 0.38))
+// Mute a tradition color toward the canvas background so the un-focused
+// cloud recedes in both themes.
+function mutedColor(tr, bgHex) {
+  const a = hexToRgb01(tr ? TRADITIONS[tr]?.color || '#78716c' : '#78716c')
+  const b = hexToRgb01(bgHex)
+  const k = document.documentElement.dataset.theme === 'dark' ? 0.55 : 0.38
+  return rgb01ToHex(a.map((v, i) => v + (b[i] - v) * k))
 }
-
-const MUTED = {}
-for (const [id, tr] of Object.entries(TRADITIONS)) MUTED[id] = mute(tr.color)
-const MUTED_DEFAULT = mute('#78716c')
-const mutedColor = (tr) => MUTED[tr] || MUTED_DEFAULT
 
 function makeDotTexture() {
   const c = document.createElement('canvas')
@@ -146,13 +148,14 @@ export default function EmbeddingView({ onOpen }) {
     const renderer = new THREE.WebGLRenderer({ antialias: true })
     renderer.setPixelRatio(window.devicePixelRatio)
     renderer.setSize(width, height)
-    renderer.setClearColor(BG)
+    const bg = BG()
+    renderer.setClearColor(bg)
     Object.assign(renderer.domElement.style, { position: 'absolute', inset: '0' })
     container.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.background = BG.clone()
-    scene.fog = new THREE.Fog(BG.clone(), 900, 3200)
+    scene.background = bg.clone()
+    scene.fog = new THREE.Fog(bg.clone(), 900, 3200)
 
     const camera = new THREE.PerspectiveCamera(50, width / height, 1, 10000)
 
@@ -174,14 +177,14 @@ export default function EmbeddingView({ onOpen }) {
     const idToIdx = new Map(ids.map((id, i) => [id, i]))
     const positions = new Float32Array(n * 3)
     const baseCol = new Float32Array(n * 3)
-    const bgRgb = [BG.r, BG.g, BG.b]
+    const bgRgb = [bg.r, bg.g, bg.b]
     for (let i = 0; i < n; i++) {
       const p = emb.points[i]
       positions[i * 3] = p.x
       positions[i * 3 + 1] = p.y
       positions[i * 3 + 2] = p.z
       const tx = textById.get(p.id)
-      const c = new THREE.Color(mutedColor(tx?.tradition))
+      const c = new THREE.Color(mutedColor(tx?.tradition, paperHex()))
       baseCol[i * 3] = c.r
       baseCol[i * 3 + 1] = c.g
       baseCol[i * 3 + 2] = c.b
@@ -421,18 +424,18 @@ export default function EmbeddingView({ onOpen }) {
   const sel = selectedId ? textById.get(selectedId) : null
 
   return (
-    <div className="h-full flex flex-col md:flex-row">
-      <div className="flex-1 relative min-h-[50%] bg-stone-100 overflow-hidden">
+    <div className="h-full relative xl:flex">
+      <div className="absolute inset-0 xl:relative xl:flex-1 bg-paper-dim/40 overflow-hidden">
         <div ref={mountRef} className="absolute inset-0" />
 
         {filterOpen ? (
-          <div className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur border border-stone-200 rounded-xl shadow-sm p-2.5 space-y-2 w-52 max-w-[80%]">
+          <div className="absolute top-3 left-3 z-10 bg-paper-raised/95 backdrop-blur border border-rule rounded-xl shadow-sm p-2.5 space-y-2 w-52 max-w-[80%]">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">{t('emb.filterTitle')}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{t('emb.filterTitle')}</p>
               <button
                 onClick={() => setFilterOpen(false)}
                 title={t('common.close')}
-                className="p-0.5 rounded text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                className="p-0.5 rounded text-ink-faint hover:text-ink hover:bg-paper-dim transition-colors"
               >
                 <ChevronIcon dir="up" className="w-3.5 h-3.5" />
               </button>
@@ -442,8 +445,8 @@ export default function EmbeddingView({ onOpen }) {
                 <button
                   key={c}
                   onClick={() => setCatFilter(c)}
-                  className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
-                    catFilter === c ? 'bg-stone-900 text-amber-50 border-stone-900' : 'bg-white border-stone-300 text-stone-600 hover:border-stone-500'
+                  className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${
+                    catFilter === c ? 'bg-strong text-on-strong border-ink' : 'bg-paper-raised border-rule text-ink-soft hover:border-accent'
                   }`}
                 >
                   {c === 'all' ? t('common.all') : t(`db.cat.${c}`)}
@@ -454,14 +457,14 @@ export default function EmbeddingView({ onOpen }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('emb.searchPlaceholder')}
-              className="w-full text-[11px] bg-white border border-stone-300 rounded-lg px-2 py-1 focus:outline-none focus:border-amber-500"
+              className="w-full text-[11px] bg-paper-raised border border-rule rounded-lg px-2 py-1 focus:outline-none focus:border-accent"
             />
-            <p className="text-[10px] text-stone-400 leading-snug">{t('emb.axes')}</p>
+            <p className="text-[11px] text-ink-faint leading-snug">{t('emb.axes')}</p>
           </div>
         ) : (
           <button
             onClick={() => setFilterOpen(true)}
-            className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 bg-white/95 backdrop-blur border border-stone-200 rounded-full shadow-sm px-2.5 py-1 text-[11px] font-medium text-stone-600 hover:border-stone-400"
+            className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 bg-paper-raised/95 backdrop-blur border border-rule rounded-full shadow-sm px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:border-accent transition-colors"
           >
             <SearchIcon className="w-3.5 h-3.5" />
             {t('nav.search')}
@@ -469,21 +472,21 @@ export default function EmbeddingView({ onOpen }) {
         )}
 
         {legendOpen ? (
-          <div className="absolute bottom-3 left-3 z-10 bg-white/95 backdrop-blur border border-stone-200 rounded-xl shadow-sm p-2.5 max-w-xs">
+          <div className="absolute bottom-3 left-3 z-10 bg-paper-raised/95 backdrop-blur border border-rule rounded-xl shadow-sm p-2.5 max-w-xs">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">{t('network.legend')}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{t('network.legend')}</p>
               <button
                 onClick={() => setLegendOpen(false)}
                 title={t('common.close')}
-                className="p-0.5 rounded text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                className="p-0.5 rounded text-ink-faint hover:text-ink hover:bg-paper-dim transition-colors"
               >
                 <ChevronIcon dir="down" className="w-3.5 h-3.5" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 max-h-36 overflow-y-auto pr-1">
               {Object.entries(TRADITIONS).map(([id, tr]) => (
-                <span key={id} className="inline-flex items-center gap-1 text-[10px] text-stone-600 leading-tight">
-                  <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: mutedColor(id) }} />
+                <span key={id} className="inline-flex items-center gap-1 text-[11px] text-ink-soft leading-tight">
+                  <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: mutedColor(id, paperHex()) }} />
                   <span className="truncate">{L({ en: tr.en, zh: tr.zh })}</span>
                 </span>
               ))}
@@ -492,27 +495,31 @@ export default function EmbeddingView({ onOpen }) {
         ) : (
           <button
             onClick={() => setLegendOpen(true)}
-            className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 bg-white/95 backdrop-blur border border-stone-200 rounded-full shadow-sm px-2.5 py-1 text-[11px] font-medium text-stone-600 hover:border-stone-400"
+            className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 bg-paper-raised/95 backdrop-blur border border-rule rounded-full shadow-sm px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:border-accent transition-colors"
           >
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: mutedColor('greek') }} />
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: mutedColor('norse') }} />
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: mutedColor('greek', paperHex()) }} />
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: mutedColor('norse', paperHex()) }} />
             {t('network.legend')}
           </button>
         )}
       </div>
 
-      <aside className="w-full md:w-96 shrink-0 bg-white border-t md:border-t-0 md:border-l border-stone-200 overflow-y-auto">
-        {sel ? (
-          <div className="p-5 space-y-4">
+      <VizDetail
+        show={!!sel}
+        onClose={() => setSelectedId(null)}
+        hint={<span className="block max-w-[16rem]">{t('emb.hint')}</span>}
+      >
+        {sel && (
+          <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full" style={{ background: mutedColor(sel.tradition) }} />
-              <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
+              <span className="w-2.5 h-2.5 rounded-full" style={{ background: mutedColor(sel.tradition, paperHex()) }} />
+              <span className="text-xs font-medium uppercase tracking-wide text-ink-soft">
                 {L(TRADITIONS[sel.tradition] || { en: sel.tradition })}
               </span>
             </div>
-            <h3 className="text-xl font-display font-semibold leading-snug">{L(sel.title)}</h3>
-            <p className="text-sm text-stone-500">{L(sel.region)} · {sel.period}</p>
-            <p className="text-sm leading-relaxed text-stone-700">{L(sel.summary)}</p>
+            <h3 className="text-xl font-display font-semibold leading-snug text-ink-strong">{L(sel.title)}</h3>
+            <p className="text-sm text-ink-soft">{L(sel.region)} · {sel.period}</p>
+            <p className="text-sm leading-relaxed text-ink">{L(sel.summary)}</p>
             <div className="flex flex-wrap gap-1.5">
               {sel.motifs.map((m) => (
                 <MotifChip key={m} motif={motifById.get(m)} />
@@ -521,24 +528,24 @@ export default function EmbeddingView({ onOpen }) {
 
             {neighbors.length > 0 && (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">{t('emb.neighbors')}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint mb-1.5">{t('emb.neighbors')}</p>
                 <div className="space-y-1">
                   {neighbors.map(({ text: nb, sim }) => (
                     <button
                       key={nb.id}
                       onClick={() => setSelectedId(nb.id)}
-                      className="w-full flex items-center gap-2 text-left bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 hover:border-stone-400"
+                      className="w-full flex items-center gap-2 text-left bg-paper border border-rule rounded-xl px-3 py-2 hover:border-rule-strong transition-colors"
                     >
-                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: mutedColor(nb.tradition) }} />
-                      <span className="flex-1 text-xs font-medium text-stone-700">{L(nb.title)}</span>
-                      <span className="text-[11px] text-stone-400">{Math.round(sim * 100)}%</span>
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: mutedColor(nb.tradition, paperHex()) }} />
+                      <span className="flex-1 text-xs font-medium text-ink">{L(nb.title)}</span>
+                      <span className="text-[11px] text-ink-faint">{Math.round(sim * 100)}%</span>
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-rule">
               <SaveButton
                 item={{
                   type: 'text',
@@ -551,16 +558,14 @@ export default function EmbeddingView({ onOpen }) {
               />
               <button
                 onClick={() => onOpen(sel.id)}
-                className="text-xs font-medium rounded-full px-3 py-1.5 border border-stone-300 bg-white text-stone-600 hover:bg-stone-800 hover:text-white"
+                className="text-xs font-medium rounded-full px-3 py-1.5 border border-rule bg-paper-raised text-ink-soft hover:bg-strong hover:text-on-strong hover:border-ink transition-colors"
               >
                 {t('common.openDetails')}
               </button>
             </div>
           </div>
-        ) : (
-          <div className="p-5 text-sm text-stone-400">{t('emb.hint')}</div>
         )}
-      </aside>
+      </VizDetail>
     </div>
   )
 }

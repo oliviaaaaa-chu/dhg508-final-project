@@ -343,6 +343,12 @@ const SHAPES = [
   'Open with an old saying of your people, then unpack it.',
   'Open by correcting something the user seems to assume.',
   'Open with a memory of someone you knew, named.',
+  'Open with something another figure once said to you, in quotation marks.',
+  'Open with a tally — what you have lost or gained, item by item.',
+  'Open with an oath or invocation ("By X, ...").',
+  'Open with a double denial ("Not that. Not even that.") then give what is true.',
+  'Open with the end of the story first, then rewind to how it began.',
+  'Open as if you had just been interrupted mid-argument.',
 ]
 // Testimony-compatible shapes only — no scene-setting, no questions back.
 const SCHOLARLY_SHAPES = [
@@ -352,6 +358,47 @@ const SCHOLARLY_SHAPES = [
   'Begin by correcting a common misreading the user may hold.',
   'Give the shortest honest summary first, then the two specifics behind it.',
   'Begin with what the sources agree on, then note the one place they diverge.',
+  'Open with the count of sources, then weigh the strongest.',
+  'Open by quoting one short phrase from a passage, then gloss it.',
+]
+// Discourse recipes: how the whole reply is BUILT, not just how it opens.
+const FORMS = [
+  'Two-beat: one sharp claim, then a story that complicates it.',
+  'Inventory: exactly three items, each in its own sentence.',
+  'Remembered dialogue: quote both sides of a past exchange, briefly.',
+  'Reversal: give the expected answer, then undo it in the last sentence.',
+  'Rumor: tell it as something you heard, then correct the telling.',
+  'Wager: frame the whole reply as a bet or a challenge.',
+  'Ledger: count costs and gains in short entries.',
+  'Aside: give the answer plainly, then a final aside about yourself in parentheses.',
+  'Spiral: circle the answer twice — approach it, back off, then land on it.',
+  'Instruction: deliver the answer as advice, with one example and one warning.',
+]
+const SCHOLARLY_FORMS = [
+  'Evidence-first: claim, then the passage behind it, then one hedge.',
+  'Survey: name each cited tale in turn, one sentence each.',
+  'Limit: state what is known, state what is not known, stop.',
+  'Gloss: quote one phrase, explain it, tie it back to the question.',
+  'Divergence: state where the sources agree, then the single point where they do not.',
+  'Brief: exactly two sentences, nothing more.',
+]
+const CLOSES = [
+  'End by tossing a question back at the user.',
+  'End mid-thought with a dash, as if walking away.',
+  'End on a bare three-word fragment.',
+  'End with a small concession ("...but perhaps you knew that").',
+  'End by invoking someone by name, as a witness.',
+  'End with a plain statement of fact, no flourish.',
+  'End with a warning stated as a courtesy.',
+  'End by declaring the matter settled.',
+]
+const SCHOLARLY_CLOSES = [
+  'End by stating exactly what the sources do not cover.',
+  'End with the single most load-bearing piece of evidence.',
+  'End by recommending which cited tale to read next.',
+  'End with a one-sentence restatement of the finding.',
+  'End by noting the one remaining uncertainty.',
+  'End by comparing two of the cited tales in one line.',
 ]
 const LENGTHS = [40, 70, 110, 150]
 const SCHOLARLY_LENGTHS = [50, 80, 120]
@@ -387,9 +434,13 @@ function pickRegister(mode, archetype, characterId) {
 
 function turnGuidance(history, register, scholarly) {
   const turns = history.filter((h) => h.role === 'user').length + 1
+  const formDeck = scholarly ? SCHOLARLY_FORMS : FORMS
   const shapeDeck = scholarly ? SCHOLARLY_SHAPES : SHAPES
+  const closeDeck = scholarly ? SCHOLARLY_CLOSES : CLOSES
   const lenDeck = scholarly ? SCHOLARLY_LENGTHS : LENGTHS
+  const form = formDeck[Math.floor(Math.random() * formDeck.length)]
   const shape = shapeDeck[Math.floor(Math.random() * shapeDeck.length)]
+  const close = closeDeck[Math.floor(Math.random() * closeDeck.length)]
   const len = lenDeck[Math.floor(Math.random() * lenDeck.length)]
   let stage
   if (turns === 1) {
@@ -402,8 +453,9 @@ function turnGuidance(history, register, scholarly) {
   return (
     `EMOTIONAL REGISTER — hold ONE tone for this entire reply: ${register}. ` +
     'Stay inside it from first word to last; do not mix menace with consolation, or jokes with sorrow. ' +
-    'Ask at most one question in the whole reply, and only if the opening shape calls for one.\n' +
-    `THIS REPLY: ${shape} Aim for roughly ${len} words — not your usual length, vary it. ${stage}`
+    'Ask at most one question in the whole reply, and only if the opening or closing shape calls for one.\n' +
+    `RECIPE — build this reply exactly so: ${form} ${close}\n` +
+    `OPENING: ${shape} Aim for roughly ${len} words. ${stage}`
   )
 }
 

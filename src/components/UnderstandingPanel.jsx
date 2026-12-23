@@ -19,9 +19,9 @@ export default function UnderstandingPanel({ u }) {
     ...u.motifs.meaning.map((m) => ({ ...m, how: 'meaning' })),
   ]
   const howClass = {
-    keyword: 'bg-stone-100 text-stone-500 border-stone-200',
-    implied: 'bg-amber-50 text-amber-700 border-amber-200',
-    meaning: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    keyword: 'bg-paper-dim text-ink-soft border-rule',
+    implied: 'bg-accent-soft text-accent-strong border-accent/30',
+    meaning: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
   }
   const hasAny =
     allMotifs.length > 0 ||
@@ -30,39 +30,39 @@ export default function UnderstandingPanel({ u }) {
     u.negated.terms.length > 0
 
   return (
-    <div data-testid="understanding-panel" className="bg-white border border-stone-200 rounded-xl p-4 mb-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2.5">{t('u.title')}</p>
+    <div data-testid="understanding-panel" className="bg-paper-raised border border-rule rounded-xl p-4 mb-4">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint mb-2.5">{t('u.title')}</p>
 
       <div className="space-y-2.5">
         <div>
-          <span className="text-xs text-stone-400">{t('u.core')}: </span>
-          <span className="text-sm text-stone-700 font-serif italic">“{u.core || u.raw}”</span>
+          <span className="text-xs text-ink-faint">{t('u.core')}: </span>
+          <span className="text-sm text-ink font-serif italic">“{u.core || u.raw}”</span>
         </div>
 
         {u.removedFiller.length > 0 && (
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-xs text-stone-400">{t('u.ignored')}:</span>
-            <span className="text-xs text-stone-400 line-through">{u.removedFiller.join(', ')}</span>
+            <span className="text-xs text-ink-faint">{t('u.ignored')}:</span>
+            <span className="text-xs text-ink-faint line-through">{u.removedFiller.join(', ')}</span>
           </div>
         )}
 
         {u.question && (
-          <p className="text-xs text-stone-500">↳ {t('u.question')}</p>
+          <p className="text-xs text-ink-soft">↳ {t('u.question')}</p>
         )}
 
         {u.beats > 1 && (
-          <p className="text-xs text-stone-500">
-            ↳ {t('u.beats')}: <span className="font-semibold text-stone-700">{u.beats}</span>
+          <p className="text-xs text-ink-soft">
+            ↳ {t('u.beats')}: <span className="font-semibold text-ink">{u.beats}</span>
           </p>
         )}
 
         {u.traditions.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-stone-400">{t('u.traditions')}:</span>
+            <span className="text-xs text-ink-faint">{t('u.traditions')}:</span>
             {u.traditions.map((trad) => (
               <span
                 key={trad.id}
-                className="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-full px-2.5 py-0.5 text-xs text-stone-600"
+                className="inline-flex items-center gap-1.5 bg-paper border border-rule rounded-full px-2.5 py-0.5 text-xs text-ink-soft"
                 title={trad.matched}
               >
                 <span className="w-2 h-2 rounded-full" style={{ background: tradColor(trad.id) }} />
@@ -73,7 +73,7 @@ export default function UnderstandingPanel({ u }) {
         )}
 
         <div>
-          <p className="text-xs text-stone-400 mb-1.5">{t('u.motifs')}</p>
+          <p className="text-xs text-ink-faint mb-1.5">{t('u.motifs')}</p>
           {allMotifs.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
               {allMotifs.map((m) => (
@@ -89,18 +89,18 @@ export default function UnderstandingPanel({ u }) {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-stone-400">{t('u.none')}</p>
+            <p className="text-xs text-ink-faint">{t('u.none')}</p>
           )}
         </div>
 
         {(u.negated.motifs.length > 0 || u.negated.terms.length > 0) && (
           <div>
-            <p className="text-xs text-stone-400 mb-1.5">{t('u.excluded')}</p>
+            <p className="text-xs text-ink-faint mb-1.5">{t('u.excluded')}</p>
             <div className="flex flex-wrap items-center gap-1.5">
               {u.negated.motifs.map((m) => (
                 <span
                   key={m.id}
-                  className="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-300 rounded-full px-2.5 py-0.5 text-xs text-stone-500 line-through"
+                  className="inline-flex items-center gap-1.5 bg-paper border border-rule-strong rounded-full px-2.5 py-0.5 text-xs text-ink-soft line-through"
                   title={m.matched}
                 >
                   {L(motifById.get(m.id)?.name) || m.id}
@@ -109,7 +109,7 @@ export default function UnderstandingPanel({ u }) {
               {u.negated.terms.map((term) => (
                 <span
                   key={term}
-                  className="inline-flex items-center bg-stone-50 border border-stone-300 rounded-full px-2.5 py-0.5 text-xs text-stone-500 line-through"
+                  className="inline-flex items-center bg-paper border border-rule-strong rounded-full px-2.5 py-0.5 text-xs text-ink-soft line-through"
                 >
                   {term}
                 </span>
@@ -120,7 +120,7 @@ export default function UnderstandingPanel({ u }) {
       </div>
 
       {!hasAny && (
-        <p className="text-xs text-stone-400 mt-2 leading-snug">{t('u.semanticOnly')}</p>
+        <p className="text-xs text-ink-faint mt-2 leading-snug">{t('u.semanticOnly')}</p>
       )}
     </div>
   )

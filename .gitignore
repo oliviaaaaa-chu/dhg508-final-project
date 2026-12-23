@@ -12,3 +12,6 @@ __pycache__/
 test-results/
 
 translate_log.txt
+
+.playwright-mcp/
+copy-*.png
