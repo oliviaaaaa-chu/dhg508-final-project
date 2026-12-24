@@ -30,9 +30,14 @@
       {\setCJKmainfont{SimSun}}
       {\setCJKmainfont{\FallbackCJKFont}}}}
 
-\usepackage[a4paper, margin=1in]{geometry}
+\usepackage[a4paper, top=0.65in, bottom=0.65in, left=0.8in, right=0.8in]{geometry}
 \usepackage{setspace}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.1ex plus .2ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{0.9ex plus .2ex}{0.5ex}
 \usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multicol}
 \usepackage{array}
 \usepackage{graphicx}
 \usepackage{csquotes}
@@ -41,7 +46,9 @@
 \usepackage[notes, backend=biber, autolang=other, isbn=false]{biblatex-chicago}
 \addbibresource{references.bib}
 
-\renewcommand{\footnotesize}{\fontsize{10}{12}\selectfont}
+\renewcommand{\bibfont}{\footnotesize}
+\setlength{\bibitemsep}{0pt}
+\renewcommand{\footnotesize}{\fontsize{9}{10.5}\selectfont}
 \usepackage[hidelinks]{hyperref}
 
 \title{\textbf{Motif Atlas: A Comparative Mythology Explorer}\\[0.3em]
@@ -54,6 +61,7 @@
 \maketitle
 
 \begin{abstract}
+\small
 \noindent
 The Motif Atlas is a single-page web application for searching, comparing,
 mapping and graphing 5{,}494 mythological and religious texts from 39
@@ -68,7 +76,7 @@ design inventions (\emph{设}) at every layer, and shows the machinery of
 interpretation instead of hiding it.
 \end{abstract}
 
-\onehalfspacing
+\singlespacing
 
 \section{Historical Question and Medium}
 
@@ -258,9 +266,9 @@ policy as the corpus); the chatbot always labelled fictional; API keys
 never in browser JavaScript; and the corpus frozen for this cycle.
 Figure~\ref{fig:schematic} shows the resulting architecture.
 
-\begin{figure}[htbp]
+\begin{figure}[tb]
   \centering
-  \includegraphics[width=0.92\textwidth]{schematic.png}
+  \includegraphics[width=0.32\textwidth]{schematic.png}
   \caption{Project architecture and interaction flow.}
   \label{fig:schematic}
 \end{figure}
@@ -275,16 +283,12 @@ limit. The three Week~9 essays anchor the documented rows; the Embedding
 Map, Network threshold, coordinate convention, combined Search/Compare view
 and chat mode split are marked honestly as inference or invention.
 
-\begin{table}[htbp]
-  \centering
-  \footnotesize
-  \singlespacing
-  \renewcommand{\arraystretch}{1.25}
-  \input{evidence-table.tex}
-  \caption{Claims and design elements with locators, evidence tiers
-  (\emph{据} documented, \emph{推断} inferred, \emph{设} invented), and limits.}
-  \label{tab:evidence}
-\end{table}
+{\setlength{\tabcolsep}{3.5pt}
+\fontsize{7}{8.4}\selectfont
+\renewcommand{\arraystretch}{1.0}
+\sloppy
+\emergencystretch=2em
+\input{evidence-table.tex}}
 
 \section{Verification and Playtesting}
 
@@ -358,6 +362,8 @@ persists across reload.
 \end{enumerate}
 
 \singlespacing
+\begin{multicols}{2}
 \printbibliography[title={Bibliography}]
+\end{multicols}
 
 \end{document}

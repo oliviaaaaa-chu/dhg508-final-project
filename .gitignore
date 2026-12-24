@@ -15,3 +15,11 @@ translate_log.txt
 
 .playwright-mcp/
 copy-*.png
+
+# LaTeX build intermediates (keep sources + design-paper.pdf only)
+paper/*.aux
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/main.pdf
